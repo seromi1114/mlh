@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Learning Hub | 학습용 웹앱 통합 포털</title>
+  <meta name="description" content="어학, 수리, 퀴즈, 학습도구를 한 곳에서 실행하는 스마트 학습 포털 - Learning Hub Launcher" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-primary:       #4F46E5;
+      --color-primary-hover: #4338CA;
+      --color-secondary:     #8B5CF6;
+      --color-bg:            #F8FAFC;
+      --color-surface:       #FFFFFF;
+      --color-text-primary:  #1E293B;
+      --color-text-secondary:#64748B;
+      --color-chip-bg:       #F1F5F9;
+      --color-chip-hover:    #E2E8F0;
+      --color-border:        #E2E8F0;
+      --color-danger:        #EF4444;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 32px rgba(79,70,229,0.18), 0 4px 12px rgba(0,0,0,0.08);
+      --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px;
+      --header-h: 64px;
+      --font: 'Noto Sans KR', -apple-system, 'Malgun Gothic', sans-serif;
+      --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--color-bg); color: var(--color-text-primary); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    button { cursor: pointer; border: none; outline: none; font-family: var(--font); }
+    input, select, textarea { font-family: var(--font); outline: none; }
+    a { text-decoration: none; color: inherit; }
+
+    /* HEADER */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+      background: rgba(255,255,255,0.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(226,232,240,0.7);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 max(24px, calc((100vw - 1280px)/2 + 24px)); z-index: 100;
+    }
+    .header-logo { display: flex; align-items: center; gap: 10px; user-select: none; }
+    .header-logo-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; box-shadow: 0 2px 8px rgba(79,70,229,0.35);
+    }
+    .header-logo-text {
+      font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .app-count-badge { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); background: var(--color-chip-bg); padding: 4px 10px; border-radius: 20px; }
+    .btn-add {
+      display: flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: #fff; font-size: 14px; font-weight: 600; padding: 9px 18px;
+      border-radius: var(--radius-sm); box-shadow: 0 2px 8px rgba(79,70,229,0.30);
+      transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition); white-space: nowrap;
+    }
+    .btn-add:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(79,70,229,0.40); opacity: 0.92; }
+
+    /* MAIN */
+    .main { max-width: 1280px; margin: 0 auto; padding: calc(var(--header-h) + 32px) 24px 60px; }
+    .hero { margin-bottom: 32px; }
+    .hero h1 { font-size: clamp(22px, 3.5vw, 30px); font-weight: 700; letter-spacing: -0.7px; margin-bottom: 8px; }
+    .hero p { font-size: 15px; color: var(--color-text-secondary); line-height: 1.6; }
+
+    /* CATEGORY BAR */
+    .category-bar { display: flex; gap: 8px; margin-bottom: 28px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -ms-overflow-style: none; padding-bottom: 4px; }
+    .category-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 16px;
+      border-radius: 20px; font-size: 13.5px; font-weight: 500;
+      background: var(--color-chip-bg); color: var(--color-text-secondary);
+      cursor: pointer; flex-shrink: 0; border: 1.5px solid transparent;
+      transition: background var(--transition), color var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .chip:hover { background: var(--color-chip-hover); transform: translateY(-1px); }
+    .chip.active { background: var(--color-primary); color: #fff; font-weight: 600; box-shadow: 0 2px 10px rgba(79,70,229,0.30); }
+
+    /* GRID */
+    .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    @media (max-width: 1023px) { .app-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+    @media (max-width: 767px) {
+      .app-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .header { padding: 0 16px; } .main { padding-left: 16px; padding-right: 16px; }
+      .header-logo-text { font-size: 15px; } .app-count-badge { display: none; }
+    }
+
+    /* APP CARD */
+    .app-card {
+      background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm);
+      overflow: hidden; cursor: pointer; border: 1px solid rgba(226,232,240,0.6); position: relative;
+      transition: transform 0.30s ease-out, box-shadow 0.30s ease-out;
+      animation: card-in 0.4s ease-out both;
+    }
+    @keyframes card-in { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    .app-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .app-card:hover .card-overlay { opacity: 1; }
+    .app-card:hover .card-delete-btn { opacity: 1; transform: scale(1); }
+
+    .card-thumb { position: relative; aspect-ratio: 16/9; overflow: hidden; background: linear-gradient(135deg, #EEF2FF, #F5F3FF); }
+    .card-thumb-placeholder { width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; }
+    .card-thumb-emoji { font-size: clamp(28px, 4vw, 40px); line-height:1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); }
+    .card-thumb-label { font-size:10px; font-weight:600; color:var(--color-primary); text-transform:uppercase; letter-spacing:0.5px; opacity:0.7; }
+    .card-thumb img { width:100%; height:100%; object-fit:cover; transition:transform 0.4s ease; }
+    .app-card:hover .card-thumb img { transform: scale(1.04); }
+    .card-overlay {
+      position: absolute; inset: 0; background: rgba(79,70,229,0.18);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .card-overlay-icon { width:44px; height:44px; background:rgba(255,255,255,0.95); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:0 4px 12px rgba(0,0,0,0.15); }
+    .card-delete-btn {
+      position: absolute; top: 8px; right: 8px; width:28px; height:28px;
+      background: rgba(239,68,68,0.9); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size:13px; opacity:0; transform:scale(0.7); z-index:10;
+      transition: opacity var(--transition), transform var(--transition), background var(--transition);
+    }
+    .card-delete-btn:hover { background: var(--color-danger); }
+    .card-body { padding: 14px 16px 16px; }
+    .card-category-tag { display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px; margin-bottom:8px; }
+    .card-title { font-size:15px; font-weight:700; color:var(--color-text-primary); letter-spacing:-0.3px; margin-bottom:5px; line-height:1.3; }
+    .card-meta { font-size:11.5px; color:var(--color-text-secondary); display:flex; align-items:center; gap:6px; }
+    .card-meta-dot { width:3px; height:3px; background:var(--color-border); border-radius:50%; }
+
+    .cat-all  { background:#EEF2FF; color:#4F46E5; }
+    .cat-lang { background:#ECFDF5; color:#059669; }
+    .cat-math { background:#EFF6FF; color:#2563EB; }
+    .cat-quiz { background:#FFF7ED; color:#EA580C; }
+    .cat-tool { background:#F5F3FF; color:#7C3AED; }
+
+    /* EMPTY STATE */
+    .empty-state { grid-column:1/-1; text-align:center; padding:80px 20px; }
+    .empty-state-icon { font-size:56px; margin-bottom:16px; }
+    .empty-state h3 { font-size:18px; font-weight:700; margin-bottom:8px; }
+    .empty-state p { font-size:14px; color:var(--color-text-secondary); margin-bottom:24px; }
+    .btn-empty-add { display:inline-flex; align-items:center; gap:6px; background:var(--color-primary); color:white; font-size:14px; font-weight:600; padding:10px 22px; border-radius:var(--radius-sm); transition:opacity var(--transition), transform var(--transition); }
+    .btn-empty-add:hover { opacity:0.88; transform:translateY(-1px); }
+
+    /* MODAL */
+    .modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.62); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; z-index:200; padding:20px; opacity:0; pointer-events:none; transition:opacity 0.24s ease; }
+    .modal-overlay.open { opacity:1; pointer-events:auto; }
+    .modal { background:var(--color-surface); border-radius:var(--radius-xl); width:100%; max-width:480px; padding:32px; box-shadow:0 24px 64px rgba(0,0,0,0.18); transform:translateY(20px) scale(0.97); transition:transform 0.28s cubic-bezier(0.34,1.56,0.64,1), opacity 0.24s ease; opacity:0; }
+    .modal-overlay.open .modal { transform:translateY(0) scale(1); opacity:1; }
+    .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+    .modal-title { font-size:20px; font-weight:700; letter-spacing:-0.4px; color:var(--color-text-primary); display:flex; align-items:center; gap:8px; }
+    .modal-close { width:34px; height:34px; background:var(--color-chip-bg); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--color-text-secondary); transition:background var(--transition), color var(--transition); }
+    .modal-close:hover { background:var(--color-chip-hover); color:var(--color-text-primary); }
+    .form-group { margin-bottom:18px; }
+    .form-label { display:block; font-size:13px; font-weight:600; color:var(--color-text-primary); margin-bottom:7px; }
+    .form-label span { color:var(--color-danger); margin-left:2px; }
+    .form-input, .form-select { width:100%; padding:11px 14px; border:1.5px solid var(--color-border); border-radius:var(--radius-sm); font-size:14px; color:var(--color-text-primary); background:var(--color-surface); transition:border-color var(--transition), box-shadow var(--transition); appearance:none; }
+    .form-input:focus, .form-select:focus { border-color:var(--color-primary); box-shadow:0 0 0 3px rgba(79,70,229,0.12); }
+    .form-input::placeholder { color:var(--color-text-secondary); opacity:0.7; }
+    .form-select-wrap { position:relative; }
+    .form-select-wrap::after { content:"▾"; position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--color-text-secondary); pointer-events:none; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:480px) { .form-row { grid-template-columns:1fr; } }
+    .modal-footer { display:flex; gap:10px; margin-top:28px; }
+    .btn-cancel { flex:1; padding:12px; border-radius:var(--radius-sm); font-size:14px; font-weight:600; background:var(--color-chip-bg); color:var(--color-text-secondary); transition:background var(--transition); }
+    .btn-cancel:hover { background:var(--color-chip-hover); }
+    .btn-save { flex:2; padding:12px; border-radius:var(--radius-sm); font-size:14px; font-weight:600; background:linear-gradient(135deg, var(--color-primary), var(--color-secondary)); color:#fff; box-shadow:0 2px 10px rgba(79,70,229,0.30); transition:opacity var(--transition), transform var(--transition), box-shadow var(--transition); }
+    .btn-save:hover { opacity:0.90; transform:translateY(-1px); box-shadow:0 4px 16px rgba(79,70,229,0.40); }
+
+    /* IFRAME VIEWER */
+    .iframe-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.80); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); z-index:300; display:flex; flex-direction:column; opacity:0; pointer-events:none; transition:opacity 0.24s ease; }
+    .iframe-overlay.open { opacity:1; pointer-events:auto; }
+    .iframe-topbar { height:52px; background:rgba(255,255,255,0.10); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:space-between; padding:0 20px; flex-shrink:0; border-bottom:1px solid rgba(255,255,255,0.12); }
+    .iframe-topbar-title { color:#fff; font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px; }
+    .iframe-topbar-right { display:flex; align-items:center; gap:10px; }
+    .iframe-btn { display:flex; align-items:center; gap:6px; color:rgba(255,255,255,0.85); font-size:13px; font-weight:500; padding:6px 12px; border-radius:6px; background:rgba(255,255,255,0.12); transition:background var(--transition); }
+    .iframe-btn:hover { background:rgba(255,255,255,0.20); color:#fff; }
+    .iframe-close-btn { width:34px; height:34px; background:rgba(239,68,68,0.80); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:18px; transition:background var(--transition), transform var(--transition); }
+    .iframe-close-btn:hover { background:var(--color-danger); transform:scale(1.08); }
+    .iframe-content { flex:1; margin:12px; border-radius:var(--radius-lg); overflow:hidden; background:white; }
+    .iframe-content iframe { width:100%; height:100%; border:none; display:block; }
+    .iframe-blocker { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:linear-gradient(135deg, #EEF2FF, #F5F3FF); }
+    .iframe-blocker-icon { font-size:52px; }
+    .iframe-blocker h3 { font-size:18px; font-weight:700; color:var(--color-text-primary); }
+    .iframe-blocker p { font-size:13.5px; color:var(--color-text-secondary); text-align:center; max-width:320px; line-height:1.6; }
+    .btn-open-new { display:inline-flex; align-items:center; gap:7px; background:var(--color-primary); color:white; font-size:14px; font-weight:600; padding:11px 22px; border-radius:var(--radius-sm); transition:opacity var(--transition), transform var(--transition); }
+    .btn-open-new:hover { opacity:0.88; transform:translateY(-1px); }
+
+    /* TOAST */
+    .toast-container { position:fixed; bottom:28px; right:24px; z-index:400; display:flex; flex-direction:column; gap:10px; pointer-events:none; }
+    .toast { display:flex; align-items:center; gap:10px; background:var(--color-text-primary); color:white; font-size:13.5px; font-weight:500; padding:12px 18px; border-radius:var(--radius-sm); box-shadow:0 8px 24px rgba(0,0,0,0.15); animation:toast-in 0.3s ease-out both, toast-out 0.3s ease-in 2.5s both; pointer-events:none; }
+    .toast.success { background:#059669; }
+    .toast.error   { background:var(--color-danger); }
+    @keyframes toast-in  { from { opacity:0; transform:translateY(16px) scale(0.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes toast-out { from { opacity:1; } to { opacity:0; transform:translateY(8px); } }
+
+    /* CONFIRM */
+    .confirm-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.55); backdrop-filter:blur(4px); z-index:250; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity 0.2s ease; }
+    .confirm-overlay.open { opacity:1; pointer-events:auto; }
+    .confirm-box { background:white; border-radius:var(--radius-lg); padding:28px 28px 24px; max-width:360px; width:100%; text-align:center; box-shadow:0 16px 48px rgba(0,0,0,0.15); transform:scale(0.94); transition:transform 0.24s cubic-bezier(0.34,1.56,0.64,1); }
+    .confirm-overlay.open .confirm-box { transform:scale(1); }
+    .confirm-icon { font-size:40px; margin-bottom:12px; }
+    .confirm-box h3 { font-size:18px; font-weight:700; margin-bottom:8px; }
+    .confirm-box p { font-size:13.5px; color:var(--color-text-secondary); margin-bottom:22px; line-height:1.5; }
+    .confirm-btns { display:flex; gap:10px; }
+    .btn-no { flex:1; padding:10px; border-radius:var(--radius-sm); font-size:14px; font-weight:600; background:var(--color-chip-bg); color:var(--color-text-secondary); transition:background var(--transition); }
+    .btn-no:hover { background:var(--color-chip-hover); }
+    .btn-yes { flex:1; padding:10px; border-radius:var(--radius-sm); font-size:14px; font-weight:600; background:var(--color-danger); color:white; transition:opacity var(--transition); }
+    .btn-yes:hover { opacity:0.85; }
+
+    ::-webkit-scrollbar { width:6px; height:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:#CBD5E1; border-radius:10px; }
+    ::-webkit-scrollbar-thumb:hover { background:#94A3B8; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-logo">
+      <div class="header-logo-icon">🎓</div>
+      <span class="header-logo-text">My Learning Hub</span>
+    </div>
+    <div class="header-right">
+      <span class="app-count-badge" id="appCountBadge">앱 0개</span>
+      <button class="btn-add" id="btnAddApp" onclick="openAdminModal()">＋ 앱 추가</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <h1>📚 나만의 학습 포털</h1>
+      <p>어학, 수리, 퀴즈, 학습도구를 한 곳에서 바로 실행하세요.</p>
+    </section>
+    <div class="category-bar" id="categoryBar"></div>
+    <div class="app-grid" id="appGrid"></div>
+  </main>
+
+  <!-- 관리자 모달 -->
+  <div class="modal-overlay" id="adminModalOverlay" onclick="handleOverlayClick(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">✨ 새 앱 추가</h2>
+        <button class="modal-close" onclick="closeAdminModal()" aria-label="닫기">✕</button>
+      </div>
+      <form id="addAppForm" onsubmit="handleAddApp(event)">
+        <div class="form-group">
+          <label class="form-label" for="inputTitle">앱 이름<span>*</span></label>
+          <input class="form-input" id="inputTitle" type="text" placeholder="예: Word Quiz" required maxlength="40" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="inputCategory">카테고리<span>*</span></label>
+            <div class="form-select-wrap">
+              <select class="form-select" id="inputCategory" required>
+                <option value="">선택...</option>
+                <option value="어학">어학</option>
+                <option value="수리">수리</option>
+                <option value="퀴즈">퀴즈</option>
+                <option value="학습도구">학습도구</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputOpenMode">실행 방식</label>
+            <div class="form-select-wrap">
+              <select class="form-select" id="inputOpenMode">
+                <option value="iframe">팝업 (iframe)</option>
+                <option value="blank">새 탭 열기</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputUrl">앱 URL<span>*</span></label>
+          <input class="form-input" id="inputUrl" type="url" placeholder="https://example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputThumb">썸네일 이미지 URL <span style="color:var(--color-text-secondary);font-weight:400">(선택)</span></label>
+          <input class="form-input" id="inputThumb" type="url" placeholder="https://example.com/image.jpg" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="closeAdminModal()">취소</button>
+          <button type="submit" class="btn-save">💾 저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- iframe 뷰어 -->
+  <div class="iframe-overlay" id="iframeOverlay">
+    <div class="iframe-topbar">
+      <div class="iframe-topbar-title">
+        <span id="iframeIcon">🌐</span>
+        <span id="iframeTitle">앱 실행 중...</span>
+      </div>
+      <div class="iframe-topbar-right">
+        <a id="iframeNewTabBtn" href="#" target="_blank" rel="noopener" class="iframe-btn">↗ 새 탭</a>
+        <button class="iframe-close-btn" onclick="closeIframeModal()" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="iframe-content">
+      <div class="iframe-blocker" id="iframeBlocker" style="display:none;">
+        <div class="iframe-blocker-icon">🚫</div>
+        <h3>이 페이지는 팝업을 지원하지 않습니다</h3>
+        <p>보안 정책(X-Frame-Options)으로 인해 팝업 안에서 열 수 없습니다.</p>
+        <a id="iframeBlockerBtn" href="#" target="_blank" rel="noopener" class="btn-open-new">↗ 새 탭에서 열기</a>
+      </div>
+      <iframe id="iframeEl" src="about:blank" title="앱 뷰어"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
+        allow="fullscreen" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <!-- 삭제 확인 모달 -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <div class="confirm-icon">🗑️</div>
+      <h3>앱을 삭제할까요?</h3>
+      <p id="confirmMsg">이 앱을 목록에서 제거합니다.</p>
+      <div class="confirm-btns">
+        <button class="btn-no" onclick="closeConfirm()">취소</button>
+        <button class="btn-yes" onclick="confirmDelete()">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const CATEGORIES = [
+      { id:"전체",    icon:"🏠", label:"전체" },
+      { id:"어학",    icon:"🗣️", label:"어학" },
+      { id:"수리",    icon:"🔢", label:"수리" },
+      { id:"퀴즈",    icon:"❓", label:"퀴즈" },
+      { id:"학습도구", icon:"🛠️", label:"학습도구" },
+    ];
+    const CAT_CSS   = { "전체":"cat-all","어학":"cat-lang","수리":"cat-math","퀴즈":"cat-quiz","학습도구":"cat-tool" };
+    const CAT_EMOJI = { "어학":"🗣️","수리":"🔢","퀴즈":"❓","학습도구":"🛠️" };
+
+    const DEFAULT_APPS = [
+      { id:"app-1", title:"Word Quiz",        category:"어학",    url:"https://www.vocabulary.com/play",    thumbnailUrl:"", openMode:"iframe", createdAt:"2026-06-27" },
+      { id:"app-2", title:"Math Calculator",  category:"수리",    url:"https://www.desmos.com/scientific",  thumbnailUrl:"", openMode:"iframe", createdAt:"2026-06-27" },
+      { id:"app-3", title:"Science Quiz",     category:"퀴즈",    url:"https://kahoot.it",                  thumbnailUrl:"", openMode:"blank",  createdAt:"2026-06-27" },
+      { id:"app-4", title:"Pomodoro Timer",   category:"학습도구", url:"https://pomofocus.io",               thumbnailUrl:"", openMode:"iframe", createdAt:"2026-06-27" },
+      { id:"app-5", title:"Vocabulary Flash", category:"어학",    url:"https://quizlet.com",                thumbnailUrl:"", openMode:"blank",  createdAt:"2026-06-27" },
+      { id:"app-6", title:"Math Puzzle",      category:"수리",    url:"https://www.mathplayground.com",     thumbnailUrl:"", openMode:"iframe", createdAt:"2026-06-27" },
+      { id:"app-7", title:"Coding Lab",       category:"퀴즈",    url:"https://scratch.mit.edu",            thumbnailUrl:"", openMode:"blank",  createdAt:"2026-06-27" },
+      { id:"app-8", title:"Mind Map",         category:"학습도구", url:"https://www.mindmup.com",           thumbnailUrl:"", openMode:"iframe", createdAt:"2026-06-27" },
+    ];
+
+    let state = { apps:[], activeCategory:"전체", isAdminModalOpen:false };
+    let pendingDeleteId = null;
+    const STORAGE_KEY = "learninghub_apps_v1";
+
+    function loadApps() {
+      try { const s=localStorage.getItem(STORAGE_KEY); return s?JSON.parse(s):DEFAULT_APPS; }
+      catch(e) { return DEFAULT_APPS; }
+    }
+    function saveApps() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.apps)); }
+
+    function esc(s) {
+      return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    function renderCategoryBar() {
+      document.getElementById("categoryBar").innerHTML = CATEGORIES.map(c =>
+        `<button class="chip${state.activeCategory===c.id?" active":""}" onclick="selectCategory('${c.id}')" aria-pressed="${state.activeCategory===c.id}">
+          <span class="chip-icon">${c.icon}</span>${c.label}
+        </button>`
+      ).join("");
+    }
+
+    function getFiltered() {
+      return state.activeCategory==="전체" ? state.apps : state.apps.filter(a=>a.category===state.activeCategory);
+    }
+
+    function renderAppGrid() {
+      document.getElementById("appCountBadge").textContent = "앱 "+state.apps.length+"개";
+      const grid = document.getElementById("appGrid");
+      const list = getFiltered();
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state">
+          <div class="empty-state-icon">🔍</div>
+          <h3>${state.activeCategory==="전체"?"아직 앱이 없습니다":'"'+esc(state.activeCategory)+'" 앱이 없습니다'}</h3>
+          <p>${state.activeCategory==="전체"?"[+ 앱 추가] 버튼으로 첫 번째 학습 앱을 등록해 보세요!":"다른 카테고리를 선택하거나 새 앱을 추가해 보세요."}</p>
+          <button class="btn-empty-add" onclick="openAdminModal()">＋ 앱 추가하기</button>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = list.map((app,i) => {
+        const emoji = CAT_EMOJI[app.category]||"📱";
+        const thumbHtml = app.thumbnailUrl
+          ? `<img src="${esc(app.thumbnailUrl)}" alt="${esc(app.title)}" onerror="this.parentElement.innerHTML='<div class=card-thumb-placeholder><span class=card-thumb-emoji>${emoji}</span><span class=card-thumb-label>${esc(app.category)}</span></div>'" />`
+          : `<div class="card-thumb-placeholder"><span class="card-thumb-emoji">${emoji}</span><span class="card-thumb-label">${esc(app.category)}</span></div>`;
+        return `
+        <article class="app-card" style="animation-delay:${i*0.055}s"
+          onclick="handleCardClick('${app.id}')" role="button" tabindex="0"
+          aria-label="${esc(app.title)} 앱 실행" onkeydown="if(event.key==='Enter')handleCardClick('${app.id}')">
+          <div class="card-thumb">
+            ${thumbHtml}
+            <div class="card-overlay"><div class="card-overlay-icon">▶</div></div>
+          </div>
+          <button class="card-delete-btn" onclick="event.stopPropagation();openConfirm('${app.id}','${esc(app.title)}')" aria-label="삭제" title="삭제">✕</button>
+          <div class="card-body">
+            <span class="card-category-tag ${CAT_CSS[app.category]||"cat-all"}">${emoji} ${esc(app.category)}</span>
+            <h3 class="card-title">${esc(app.title)}</h3>
+            <div class="card-meta">
+              <span>${app.openMode==="blank"?"↗ 새 탭":"🗔 팝업"}</span>
+              ${app.createdAt?'<span class="card-meta-dot"></span><span>'+esc(app.createdAt.slice(0,10))+"</span>":""}
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    function render() { renderCategoryBar(); renderAppGrid(); }
+    function selectCategory(id) { state.activeCategory=id; render(); }
+
+    function handleCardClick(id) {
+      const app=state.apps.find(a=>a.id===id);
+      if (!app) return;
+      if (app.openMode==="blank") window.open(app.url,"_blank","noopener,noreferrer");
+      else openIframeModal(app);
+    }
+
+    function openAdminModal() {
+      document.getElementById("addAppForm").reset();
+      document.getElementById("adminModalOverlay").classList.add("open");
+      state.isAdminModalOpen=true;
+      setTimeout(()=>document.getElementById("inputTitle").focus(),60);
+    }
+    function closeAdminModal() {
+      document.getElementById("adminModalOverlay").classList.remove("open");
+      state.isAdminModalOpen=false;
+    }
+    function handleOverlayClick(e) { if(e.target.id==="adminModalOverlay") closeAdminModal(); }
+
+    function handleAddApp(e) {
+      e.preventDefault();
+      const title    = document.getElementById("inputTitle").value.trim();
+      const category = document.getElementById("inputCategory").value;
+      const url      = document.getElementById("inputUrl").value.trim();
+      const thumb    = document.getElementById("inputThumb").value.trim();
+      const openMode = document.getElementById("inputOpenMode").value;
+      if (!title||!category||!url) { showToast("모든 필수 항목을 입력해주세요.","error"); return; }
+      state.apps.unshift({ id:"app-"+Date.now(), title, category, url, thumbnailUrl:thumb, openMode, createdAt:new Date().toISOString().slice(0,10) });
+      saveApps(); closeAdminModal(); render();
+      showToast('"'+title+'" 앱이 추가되었습니다! 🎉',"success");
+    }
+
+    function openIframeModal(app) {
+      const overlay  = document.getElementById("iframeOverlay");
+      const iframe   = document.getElementById("iframeEl");
+      const blocker  = document.getElementById("iframeBlocker");
+      document.getElementById("iframeTitle").textContent = app.title;
+      document.getElementById("iframeIcon").textContent  = CAT_EMOJI[app.category]||"🌐";
+      document.getElementById("iframeNewTabBtn").href    = app.url;
+      document.getElementById("iframeBlockerBtn").href   = app.url;
+      iframe.style.display="block"; blocker.style.display="none";
+      iframe.src="about:blank"; overlay.classList.add("open");
+      setTimeout(()=>{ iframe.src=app.url; }, 120);
+    }
+    function closeIframeModal() {
+      document.getElementById("iframeOverlay").classList.remove("open");
+      setTimeout(()=>{ document.getElementById("iframeEl").src="about:blank"; }, 300);
+    }
+
+    function openConfirm(id,title) {
+      pendingDeleteId=id;
+      document.getElementById("confirmMsg").innerHTML = "<strong>\""+esc(title)+"\"</strong> 앱을 목록에서 제거합니다.<br/>언제든지 다시 추가할 수 있습니다.";
+      document.getElementById("confirmOverlay").classList.add("open");
+    }
+    function closeConfirm() { pendingDeleteId=null; document.getElementById("confirmOverlay").classList.remove("open"); }
+    function confirmDelete() {
+      if (!pendingDeleteId) return;
+      const app=state.apps.find(a=>a.id===pendingDeleteId);
+      state.apps=state.apps.filter(a=>a.id!==pendingDeleteId);
+      saveApps(); closeConfirm(); render();
+      if (app) showToast('"'+app.title+'" 앱이 삭제되었습니다.',"error");
+    }
+
+    function showToast(msg,type) {
+      const c=document.getElementById("toastContainer");
+      const t=document.createElement("div");
+      t.className="toast "+(type||"");
+      t.innerHTML="<span>"+(type==="success"?"✅":type==="error"?"❌":"ℹ️")+"</span> "+esc(msg);
+      c.appendChild(t);
+      setTimeout(()=>t.remove(),3100);
+    }
+
+    document.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){
+        if(document.getElementById("iframeOverlay").classList.contains("open")){closeIframeModal();return;}
+        if(state.isAdminModalOpen){closeAdminModal();return;}
+        if(document.getElementById("confirmOverlay").classList.contains("open"))closeConfirm();
+      }
+    });
+
+    state.apps=loadApps();
+    render();
+  </script>
+  <!-- Privacy Policy -->
+  <section id="privacy-policy" style="padding: 2rem; background: var(--color-surface); color: var(--color-text-primary);">
+    <h2>개인정보처리방침</h2>
+    <pre>
+# 개인정보처리방침
+
+> **적용 서비스**: My Learning Hub (학습용 웹앱 통합 포털)  
+> **시행일자**: 2026년 6월 27일  
+> **버전**: v1.0
+
+---
+
+**My Learning Hub**(이하 '본 서비스')은(는) 「개인정보 보호법」 제30조에 따라 정보주체의 개인정보를 보호하고, 이와 관련한 고충을 신속하고 원활하게 처리할 수 있도록 다음과 같이 개인정보 처리방침을 수립·공개합니다.
+
+---
+
+## 제1조 (개인정보의 처리 목적)
+
+본 서비스는 다음의 목적을 위하여 개인정보를 처리합니다. 처리하는 개인정보는 다음의 목적 이외의 용도로는 이용되지 않으며, 이용 목적이 변경될 경우에는 「개인정보 보호법」 제18조에 따라 별도의 동의를 받는 등 필요한 조치를 이행합니다.
+
+| 처리 목적 | 상세 내용 |
+|---|---|
+| **포털 이용 관리** | 학습 앱 런처 서비스 접근 및 이용 환경 설정 |
+| **학습 앱 목록 관리** | 사용자가 추가·삭제한 앱 목록의 로컬 저장 |
+| **서비스 개선** | 오류 확인 및 기능 개선을 위한 최소한의 사용 정보 확인 |
+
+---
+
+## 제2조 (처리하는 개인정보 항목)
+
+본 서비스는 학습 지원을 위해 필요한 **최소한의 정보만을 수집**합니다.
+
+### 자동 수집 정보 (서버 전송 없음)
+
+| 항목 | 수집 방법 | 목적 |
+|---|---|---|
+| 앱 목록 데이터 | 브라우저 localStorage | 사용자가 추가한 앱 정보 유지 |
+| 카테고리 설정 | 브라우저 localStorage | 마지막 선택 카테고리 기억 |
+
+> **⚠️ 중요**: 본 서비스는 **서버로 개인정보를 전송하지 않습니다**. 모든 데이터는 사용자의 브라우저 내에만 저장(localStorage)됩니다.
+
+### 미수집 항목
+
+본 서비스는 다음 정보를 **수집하지 않습니다**:
+- 이름, 학번, 학교명 등 신원 정보
+- 이메일 주소, 전화번호 등 연락처
+- 위치 정보
+- 쿠키 (추적 목적)
+- 외부 서버 전송 로그
+
+---
+
+## 제3조 (개인정보의 처리 및 보유 기간)
+
+| 구분 | 보유 기간 | 파기 방법 |
+|---|---|---|
+| localStorage 앱 목록 | 사용자가 브라우저 데이터 삭제 시까지 | 브라우저 설정 > 사이트 데이터 삭제 |
+
+본 서비스의 데이터는 서버에 저장되지 않으므로, 사용자가 언제든지 브라우저의 **개발자 도구 > Application > localStorage 초기화** 또는 **브라우저 사이트 데이터 삭제**를 통해 즉시 삭제할 수 있습니다.
+
+---
+
+## 제4조 (개인정보의 제3자 제공)
+
+본 서비스는 원칙적으로 정보주체의 개인정보를 **제3자에게 제공하지 않습니다**.
+
+단, 다음의 경우에는 예외로 합니다:
+- 정보주체가 사전에 동의한 경우
+- 법령의 규정에 의거하거나, 수사 목적으로 법령에 정해진 절차와 방법에 따라 수사기관의 요구가 있는 경우
+
+---
+
+## 제5조 (외부 웹 애플리케이션 연결)
+
+본 서비스는 학습 앱 런처로서, 사용자가 등록한 외부 URL로 연결하는 기능을 제공합니다.
+- iframe 팝업 또는 새 탭을 통해 연결되는 **외부 웹 애플리케이션의 개인정보 처리**에 대해서는 **해당 외부 서비스의 개인정보처리방침**이 적용됩니다.
+- 본 서비스는 외부 앱에서 발생하는 데이터 수집·처리에 대하여 책임을 지지 않습니다.
+- 학습 앱 등록 시 신뢰할 수 있는 교육용 사이트만 등록하시기를 권장합니다.
+
+---
+
+## 제6조 (개인정보의 안전성 확보 조치)
+
+본 서비스는 개인정보의 안전성 확보를 위해 다음과 같은 조치를 취하고 있습니다.
+- **데이터 최소화**: 서버에 개인정보를 저장하지 않으며, 모든 데이터는 사용자의 로컬 환경에만 보관
+- **전송 암호화**: 외부 서비스 연결 시 HTTPS를 권장하며, iframe sandbox 속성을 통해 보안 격리 적용
+- **접근 통제**: 브라우저의 Same-Origin Policy에 따라 타 사이트의 스크립트가 본 서비스 데이터에 접근 불가
+- **개인정보 취급 최소화**: 개인정보를 처리하는 담당자를 개발 교사 1인으로 지정하여 접근 권한을 관리
+
+---
+
+## 제7조 (정보주체와 법정대리인의 권리·의무 및 행사방법)
+
+정보주체(이용자) 및 법정대리인은 언제든지 다음의 권리를 행사할 수 있습니다:
+① 정보주체(학생) 및 법정대리인은 언제든지 개인정보 열람·정정·삭제·처리정지 요구 등의 권리를 행사할 수 있습니다.
+
+| 방법 | 내용 |
+|---|---|
+| **직접 삭제** | 브라우저 개발자 도구 또는 사이트 설정에서 localStorage 데이터 직접 삭제 |
+| **서비스 미이용** | 별도의 회원가입 없이 서비스 이용이 가능하며, 이용을 중단하면 추가 데이터 처리 없음 |
+| **교사에게 요청** | 개발 교사에게 구두나 서면으로 요청하면 지체 없이 조치 |
+
+---
+
+## 제8조 (개인정보 보호책임자)
+
+본 서비스의 개인정보 처리에 관한 업무를 총괄하는 책임자는 다음과 같습니다:
+
+| 항목 | 내용 |
+|---|---|
+| **성명** | [개발자 성명] |
+| **소속** | [소속 학교명] |
+| **직위** | 교사 |
+| **연락처** | [교무실 전화번호] (※ 개인 휴대전화 번호는 기재하지 않습니다) |
+
+개인정보 보호 관련 문의, 불만처리, 피해구제 등에 관한 사항은 위 책임자에게 문의하시기 바랍니다.
+
+---
+
+## 제9조 (개인정보 처리방침 변경)
+
+이 개인정보 처리방침은 **2026년 6월 27일**부터 적용됩니다.
+법령 또는 서비스 변경에 따라 내용이 추가·삭제·수정될 수 있으며, 변경 시 서비스 내 공지 또는 본 페이지를 통해 사전 안내합니다.
+
+### 변경 이력
+
+| 버전 | 시행일 | 주요 변경 내용 |
+|---|---|---|
+| v1.0 | 2026-06-27 | 최초 제정 |
+
+---
+
+*© 2026 My Learning Hub. 본 문서는 「개인정보 보호법」 제30조에 따라 작성되었습니다.*
+    </pre>
+  </section>
+</body>
+</html>
